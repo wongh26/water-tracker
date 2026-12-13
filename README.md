@@ -2,7 +2,7 @@
 
 A small, installable web app that tracks how much water you drink and reminds you to drink more.
 
-**Live app:** https://wongh26.github.io/water-tracker/
+**Live app:** https://water-tracker.pages.dev/
 
 <img src="icons/icon-192.png" alt="Water tracker icon" width="96">
 
@@ -24,7 +24,7 @@ A small, installable web app that tracks how much water you drink and reminds yo
 | Storage | `localStorage` |
 | Offline / install | Service worker (`sw.js`) and `manifest.webmanifest` |
 | Tests | Node's built-in test runner (`node --test`) |
-| CI / hosting | GitHub Actions runs the tests; GitHub Pages hosts the site |
+| CI / hosting | GitHub Actions runs the tests; Cloudflare Pages deploys every push to `main` |
 
 ## Project structure
 
@@ -37,6 +37,7 @@ sw.js                   service worker: offline cache, notification clicks
 manifest.webmanifest    PWA manifest
 icons/                  app icons (SVG, PNG, maskable)
 tests/logic.test.js     unit tests for js/logic.js
+_headers                Cloudflare Pages cache rules (service worker never cached)
 ```
 
 All the logic that decides *when* to remind you sits in `js/logic.js`. Those functions take plain data and return plain data, with no DOM or clock side effects, so they can be unit tested in Node without a browser.
@@ -64,6 +65,10 @@ Run the tests (Node 18 or newer):
 ```bash
 npm test
 ```
+
+## Deploy
+
+The site is static with no build step. On Cloudflare Pages, connect the repo with the build command left empty and the build output directory set to `/`. Every push to `main` then deploys automatically. `_headers` stops the service worker and page from being cached, so updates reach users quickly.
 
 ## Install on your phone
 

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Water tracker</title>
+<meta name="description" content="Track your daily water intake and get gentle reminders to drink. Works offline and installs like an app.">
+<meta name="theme-color" content="#1d5bff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Water">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="hero band">
+<div class="wrap">
+ <div class="top">
+  <div><h1>Water</h1><p id="today">Today</p></div>
+  <a class="ghost" href="#settings" style="text-decoration:none;border-radius:14px;padding:10px 14px;font-weight:700">
+   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Settings</a>
+ </div>
+ <div class="stage">
+  <svg id="glass" viewBox="0 0 240 310" role="img" aria-labelledby="gT">
+   <title id="gT">Glass showing today's progress</title>
+   <defs>
+    <clipPath id="cp"><path d="M42 26 L178 26 L161 268 Q159 282 145 282 L75 282 Q61 282 59 268 Z"/></clipPath>
+    <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8be6ff"/><stop offset="1" stop-color="#17a0f0"/></linearGradient>
+    <linearGradient id="gg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient>
+   </defs>
+   <ellipse cx="110" cy="296" rx="62" ry="8" fill="#000" opacity=".22"/>
+   <path d="M42 26 L178 26 L161 268 Q159 282 145 282 L75 282 Q61 282 59 268 Z" fill="url(#gg)"/>
+   <g clip-path="url(#cp)">
+    <g id="wl" style="transform:translateY(282px)">
+     <path class="wave" d="M0 8 Q25 0 50 8 T100 8 T150 8 T200 8 T250 8 T300 8 T350 8 T400 8 T450 8 V400 H0 Z" fill="url(#wg)"/>
+     <path class="wave" d="M0 8 Q25 0 50 8 T100 8 T150 8 T200 8 T250 8 T300 8 T350 8 T400 8 T450 8" fill="none" stroke="#d9f7ff" stroke-width="3" opacity=".8"/>
+    </g>
+    <path d="M64 40 L80 40 L72 262 L66 262 Z" fill="#fff" opacity=".28"/>
+   </g>
+   <path d="M42 26 L178 26 L161 268 Q159 282 145 282 L75 282 Q61 282 59 268 Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+   <path d="M40 26 L180 26" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+   <g id="ticks" fill="#fff" font-family="Manrope,sans-serif" font-size="13" font-weight="700"></g>
+  </svg>
+  <div>
+   <div class="big" id="amt" aria-live="polite">0 ml</div>
+   <p class="of" id="of">of 2,500 ml today</p>
+   <p id="msg">Tap a glass to log your first drink.</p>
+   <div class="adds">
+    <button class="add" id="addCup"><b id="cupL">250</b>ml glass</button>
+    <button class="add" id="addBottle"><b id="botL">500</b>ml bottle</button>
+    <button class="add" id="addOther"><b>Other</b>amount</button>
+   </div>
+   <form id="other"><input id="otherMl" type="number" inputmode="numeric" min="10" max="3000" step="10" placeholder="Amount in ml" aria-label="Amount in ml"><button class="ghost" type="submit" style="background:#fff;color:#123a9c">Add</button></form>
+   <div class="row"><span id="logged"></span><button id="undo" hidden>Undo</button></div>
+   <div class="next"><span class="dot" id="dot"></span><span id="nextTxt">Reminders start when the page is open.</span></div>
+  </div>
+ </div>
+</div>
+</header>
+
+<main>
+<section class="band"><div class="wrap cols">
+ <div>
+  <h2>Today's drinks</h2>
+  <ul class="log" id="log"></ul>
+ </div>
+ <div>
+  <h2>Last 7 days</h2>
+  <ul class="week" id="week"></ul>
+  <p class="streak" id="streak"></p>
+ </div>
+</div></section>
+
+<section class="band" id="settings" style="background:var(--chip)"><div class="wrap">
+ <h2>Settings</h2>
+ <div class="set">
+  <div>
+   <label for="goal">Daily goal (ml)</label>
+   <input id="goal" type="number" inputmode="numeric" min="500" max="6000" step="50">
+   <div class="pills" id="goalPills"></div>
+  </div>
+  <div>
+   <label for="every">Remind me every</label>
+   <select id="every"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">90 minutes</option><option value="120">2 hours</option></select>
+   <p class="note">Counted from your last drink.</p>
+  </div>
+  <div>
+   <label for="from">Reminder hours</label>
+   <div class="pair"><input id="from" type="time" aria-label="Start time"><input id="to" type="time" aria-label="End time"></div>
+  </div>
+  <div>
+   <label for="cup">Glass and bottle sizes (ml)</label>
+   <div class="pair"><input id="cup" type="number" inputmode="numeric" min="50" max="2000" step="10" aria-label="Glass size"><input id="bottle" type="number" inputmode="numeric" min="50" max="3000" step="10" aria-label="Bottle size"></div>
+  </div>
+  <div>
+   <div class="sw"><span id="onL">Reminders</span><button class="tg" id="on" role="switch" aria-labelledby="onL"></button></div>
+   <div class="sw" style="margin-top:10px"><span id="soundL">Chime with reminders</span><button class="tg" id="sound" role="switch" aria-labelledby="soundL"></button></div>
+  </div>
+  <div>
+   <button id="alertBtn">Allow phone alerts</button>
+   <p class="note" id="alertNote">Reminders always pop up on this page with a chime. Phone alerts are extra, where your browser allows them.</p>
+  </div>
+ </div>
+ <div class="set" style="margin-top:20px">
+  <div>
+   <button id="installBtn" class="solid" hidden>Install app</button>
+   <p class="note" id="installNote">To install, open this page in Safari on iPhone and choose Share, Add to Home Screen, or in Chrome on Android choose the menu, Install app.</p>
+  </div>
+  <div>
+   <button id="exportBtn" class="solid">Download history (CSV)</button>
+   <p class="note">Every drink with its date, time and that day's goal. Your data stays on this device and is never sent anywhere.</p>
+  </div>
+ </div>
+ <p class="note" style="margin-top:20px">Reminders run while the app is open or recently in the background. Browsers pause timers for closed apps, so leave it open during the day for the most reliable nudges.</p>
+</div></section>
+</main>
+
+<footer class="band foot"><div class="wrap"><span id="sync">Saved on this device.</span> <a href="https://github.com/wongh26/water-tracker">Source on GitHub</a></div></footer>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="shT">
+ <h2 id="shT">Time for some water</h2>
+ <p id="shP">You're on 0 of 2,500 ml.</p>
+ <div class="acts"><button class="go" id="shGo">Log 250 ml</button><button class="later" id="shLater">In 15 min</button></div>
+ <button class="skip" id="shSkip">Dismiss</button>
+</div>
+
+</body>
+</html>
